@@ -17,6 +17,7 @@ from application.use_cases.user_use_case import UserUseCase
 from application.use_cases.payment_use_cases import PaymentUseCases
 from domain.ports.user_repository_port import UserRepositoryPort
 from domain.ports.subscription_repository_port import SubscriptionRepositoryPort
+from domain.ports.notification_repository_port import NotificationRepositoryPort
 from domain.ports.notification_service_port import NotificationServicePort
 from domain.ports.payment_gateway_port import PaymentGatewayPort
 

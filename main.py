@@ -52,4 +52,10 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(
+        "main:app",  # Use string format for auto-reload
+        host="0.0.0.0",
+        port=8000,
+        reload=True,  # Enable auto-reload
+        reload_dirs=["./"]  # Watch current directory for changes
+    )

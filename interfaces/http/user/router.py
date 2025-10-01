@@ -22,7 +22,7 @@ async def get_current_user_profile(
 ):
     return await controllers.get_user(current_user.id, user_service)
 
-@router.patch("/me", response_model=UserResponse)
+@router.patch("/", response_model=UserResponse)
 async def update_current_user(
     request: UserUpdateRequest,
     current_user: CurrentUser = Depends(get_current_user),

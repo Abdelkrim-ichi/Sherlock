@@ -15,7 +15,11 @@ class SQLAlchemyUserRepository(UserRepositoryPort):
     
     async def find_by_id(self, user_id: UUID) -> Optional[User]:
         """Find user by ID"""
-        user_model = self.db.query(UserModel).filter(UserModel.id == user_id).first()
+        # Convert UUID to string for comparison with database
+        user_id_str = str(user_id)
+        
+        user_model = self.db.query(UserModel).filter(UserModel.id == user_id_str).first()
+        
         if user_model:
             return user_model.to_domain()
         return None
@@ -57,7 +61,7 @@ class SQLAlchemyUserRepository(UserRepositoryPort):
     
     async def update(self, user: User) -> User:
         """Update user in database"""
-        user_model = self.db.query(UserModel).filter(UserModel.id == user.id).first()
+        user_model = self.db.query(UserModel).filter(UserModel.id == str(user.id)).first()
         if user_model:
             user_model.email = user.email
             user_model.hashed_password = user.hashed_password
@@ -74,7 +78,7 @@ class SQLAlchemyUserRepository(UserRepositoryPort):
     
     async def delete(self, user_id: UUID) -> bool:
         """Delete user from database"""
-        user_model = self.db.query(UserModel).filter(UserModel.id == user_id).first()
+        user_model = self.db.query(UserModel).filter(UserModel.id == str(user_id)).first()
         if user_model:
             self.db.delete(user_model)
             self.db.commit()

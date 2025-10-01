@@ -8,7 +8,7 @@ class SubscriptionRepositoryPort(ABC):
         pass
     
     @abstractmethod
-    async def find_by_user(self, user_id: str) -> List[Subscription]:
+    async def find_by_user_id(self, user_id: str) -> List[Subscription]:
         pass
     
     @abstractmethod

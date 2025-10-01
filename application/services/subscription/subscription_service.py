@@ -66,7 +66,11 @@ class SubscriptionService:
         return await self._repository.delete(subscription_id)
 
     async def get_user_subscriptions(self, user_id: str) -> List[Subscription]:
-        return await self._repository.find_by_user_id(UUID(user_id))
+        # Handle user_id - convert to UUID if it's a string
+        uid = UUID(user_id) if isinstance(user_id, str) else user_id
+        return await self._repository.find_by_user_id(uid)
 
     async def get_upcoming_renewals(self, user_id: str, days: int = 7) -> List[Subscription]:
-        return await self._repository.find_upcoming_renewals(UUID(user_id), days)
+        # Handle user_id - convert to UUID if it's a string
+        uid = UUID(user_id) if isinstance(user_id, str) else user_id
+        return await self._repository.find_upcoming_renewals(uid, days)

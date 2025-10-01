@@ -16,7 +16,7 @@ class SQLAlchemySubscriptionRepository(SubscriptionRepositoryPort):
     async def find_by_id(self, subscription_id: UUID) -> Optional[Subscription]:
         """Find subscription by ID"""
         subscription_model = self.db.query(SubscriptionModel).filter(
-            SubscriptionModel.id == subscription_id
+            SubscriptionModel.id == str(subscription_id)
         ).first()
         if subscription_model:
             return subscription_model.to_domain()
@@ -25,16 +25,21 @@ class SQLAlchemySubscriptionRepository(SubscriptionRepositoryPort):
     async def find_by_user_id(self, user_id: UUID) -> List[Subscription]:
         """Find all subscriptions for a user"""
         subscription_models = self.db.query(SubscriptionModel).filter(
-            SubscriptionModel.user_id == user_id
+            SubscriptionModel.user_id == str(user_id)
         ).all()
         return [model.to_domain() for model in subscription_models]
     
     async def create_subscription(self, subscription_data: Dict[str, Any]) -> Subscription:
         """Create new subscription from data dictionary"""
+        # Handle user_id - convert to UUID if it's a string
+        user_id = subscription_data["user_id"]
+        if isinstance(user_id, str):
+            user_id = UUID(user_id)
+        
         # Create domain object
         subscription = Subscription(
             id=uuid4(),
-            user_id=UUID(subscription_data["user_id"]),
+            user_id=user_id,
             name=subscription_data["name"],
             amount=subscription_data["amount"],
             currency=subscription_data["currency"],
@@ -56,7 +61,7 @@ class SQLAlchemySubscriptionRepository(SubscriptionRepositoryPort):
     async def find_active_by_user_id(self, user_id: UUID) -> List[Subscription]:
         """Find all active subscriptions for a user"""
         subscription_models = self.db.query(SubscriptionModel).filter(
-            SubscriptionModel.user_id == user_id,
+            SubscriptionModel.user_id == str(user_id),
             SubscriptionModel.is_active == True
         ).all()
         return [model.to_domain() for model in subscription_models]
@@ -67,7 +72,7 @@ class SQLAlchemySubscriptionRepository(SubscriptionRepositoryPort):
         target_date = date.today() + timedelta(days=days)
         
         subscription_models = self.db.query(SubscriptionModel).filter(
-            SubscriptionModel.user_id == user_id,
+            SubscriptionModel.user_id == str(user_id),
             SubscriptionModel.is_active == True,
             SubscriptionModel.renewal_date <= target_date
         ).all()

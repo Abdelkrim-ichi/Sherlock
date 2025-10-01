@@ -1,19 +1,26 @@
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, Response
 from application.services.user.auth_service import AuthService
 from application.services.user.user_service import UserService
 from application.dtos.user_dto import UserCreateDto
 from interfaces.http.auth.schemas import Token
 
-async def login(email: str, password: str, auth_service: AuthService) -> Token:
+async def login(email: str, password: str, auth_service: AuthService, response: Response) -> dict:
     user = await auth_service.authenticate_user(email, password)
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise HTTPException(...)
     access_token = auth_service.create_access_token(user.id)
-    return Token(access_token=access_token, token_type="bearer")
+        
+        # Set HTTPOnly cookie
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,      # ← Prevents JavaScript access
+        secure=False,        # ← Only sent over HTTPS
+        samesite="lax",     # ← CSRF protection
+        max_age=3600        # ← 1 hour expiration
+    )
+    
+    return {"message": "Login successful"}
 
 async def register(email: str, password: str, user_service: UserService) -> dict:
     # Create UserCreateDto

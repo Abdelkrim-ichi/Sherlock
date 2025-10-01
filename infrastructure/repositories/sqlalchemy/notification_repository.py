@@ -17,7 +17,7 @@ class SQLAlchemyNotificationRepository(NotificationRepositoryPort):
     async def find_by_id(self, notification_id: UUID) -> Optional[Notification]:
         """Find notification by ID"""
         notification_model = self.db.query(NotificationModel).filter(
-            NotificationModel.id == notification_id
+            NotificationModel.id == str(notification_id)
         ).first()
         if notification_model:
             return notification_model.to_domain()
@@ -26,7 +26,7 @@ class SQLAlchemyNotificationRepository(NotificationRepositoryPort):
     async def find_by_user_id(self, user_id: UUID) -> List[Notification]:
         """Find all notifications for a user"""
         notification_models = self.db.query(NotificationModel).filter(
-            NotificationModel.user_id == user_id
+            NotificationModel.user_id == str(user_id)
         ).order_by(NotificationModel.sent_at.desc()).all()
         return [model.to_domain() for model in notification_models]
     
@@ -41,7 +41,7 @@ class SQLAlchemyNotificationRepository(NotificationRepositoryPort):
     async def update(self, notification: Notification) -> Notification:
         """Update notification in database"""
         notification_model = self.db.query(NotificationModel).filter(
-            NotificationModel.id == notification.id
+            NotificationModel.id == str(notification.id)
         ).first()
         if notification_model:
             notification_model.message = notification.message
@@ -59,7 +59,7 @@ class SQLAlchemyNotificationRepository(NotificationRepositoryPort):
     async def delete(self, notification_id: UUID) -> bool:
         """Delete notification from database"""
         notification_model = self.db.query(NotificationModel).filter(
-            NotificationModel.id == notification_id
+            NotificationModel.id == str(notification_id)
         ).first()
         if notification_model:
             self.db.delete(notification_model)
